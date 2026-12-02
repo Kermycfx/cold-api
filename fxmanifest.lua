@@ -2,12 +2,12 @@ fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
 
-name 'core-api'
+name 'cold-api'
 description 'Discord roles -> ACE permissions and a Discord API for other resources. Requires coldcore.'
 author 'coldcore'
 version '1.0.0'
 
--- core-api uses coldcore's Discord bot and role cache, so coldcore must start first.
+-- cold-api uses coldcore's Discord bot and role cache, so coldcore must start first.
 dependencies {
     'coldcore'
 }

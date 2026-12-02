@@ -1,4 +1,4 @@
--- core-api: Discord roles -> ACE groups, plus a Discord API other resources can use.
+-- cold-api: Discord roles -> ACE groups, plus a Discord API other resources can use.
 --
 -- It talks to Discord through coldcore (exports['coldcore']:discord*), so there is no second
 -- bot token to set up and role lookups share coldcore's cache. Without coldcore it does nothing.
@@ -12,7 +12,7 @@ local core = nil           -- exports['coldcore'] once it's confirmed running
 local granted = {}         -- [discordId] = { [group] = true } groups this resource added
 local roleByName = {}      -- [lower-case name] = role id, from Config.Roles
 
-local function log(msg) print(("^5[core-api]^7 %s"):format(msg)) end
+local function log(msg) print(("^5[cold-api]^7 %s"):format(msg)) end
 local function debug(msg) if Config.Debug then log(msg) end end
 
 -- ---------------------------------------------------------------------------
@@ -31,7 +31,7 @@ CreateThread(function()
         Wait(1000)
     end
     if not core then
-        log("^1coldcore is not running. core-api only works with coldcore: add `ensure coldcore` before `ensure core-api`.^7")
+        log("^1coldcore is not running. cold-api only works with coldcore: add `ensure coldcore` before `ensure cold-api`.^7")
     end
 end)
 
@@ -177,12 +177,12 @@ AddEventHandler("onResourceStop", function(res)
     removeGroupAces()
 end)
 
--- /coreapi refresh [id] | /coreapi groups <id>
-RegisterCommand("coreapi", function(src, args)
+-- /coldapi refresh [id] | /coldapi groups <id>
+RegisterCommand("coldapi", function(src, args)
     local reply = function(msg)
-        if src == 0 then log(msg) else TriggerClientEvent("chat:addMessage", src, { args = { "core-api", msg } }) end
+        if src == 0 then log(msg) else TriggerClientEvent("chat:addMessage", src, { args = { "cold-api", msg } }) end
     end
-    if src ~= 0 and not IsPlayerAceAllowed(src, "core-api.refresh") then return reply("No permission.") end
+    if src ~= 0 and not IsPlayerAceAllowed(src, "cold-api.refresh") then return reply("No permission.") end
     local sub, target = args[1], tonumber(args[2])
     if sub == "refresh" then
         local targets = target and { target } or GetPlayers()
@@ -199,12 +199,12 @@ RegisterCommand("coreapi", function(src, args)
         for g in pairs(id and granted[id] or {}) do list[#list + 1] = g end
         reply(("%s: %s"):format(GetPlayerName(target), #list > 0 and table.concat(list, ", ") or "no groups"))
     else
-        reply("Usage: /coreapi refresh [id] | /coreapi groups <id>")
+        reply("Usage: /coldapi refresh [id] | /coldapi groups <id>")
     end
 end, false)
 
 -- ---------------------------------------------------------------------------
--- Exports (core-api names)
+-- Exports (cold-api names)
 -- ---------------------------------------------------------------------------
 local function guildInfo() return call("discordGetGuildInfo") end
 
@@ -317,12 +317,12 @@ for name, fn in pairs(api) do
     exports(name, fn)
 end
 
--- Client scripts: TriggerServerEvent('core-api:request', reqId, 'IsRolePresent', 'Admin') and listen
--- for 'core-api:response' (reqId, result). Only read-only lookups about the calling player.
-RegisterNetEvent("core-api:request", function(requestId, what, arg)
+-- Client scripts: TriggerServerEvent('cold-api:request', reqId, 'IsRolePresent', 'Admin') and listen
+-- for 'cold-api:response' (reqId, result). Only read-only lookups about the calling player.
+RegisterNetEvent("cold-api:request", function(requestId, what, arg)
     local src = source
     local allowed = { IsRolePresent = true, GetDiscordRoles = true, GetPlayerGroups = true, HasGroup = true,
                       GetDiscordName = true, GetDiscordAvatar = true, GetStaffLevel = true }
     if not allowed[what] then return end
-    TriggerClientEvent("core-api:response", src, requestId, api[what](src, arg))
+    TriggerClientEvent("cold-api:response", src, requestId, api[what](src, arg))
 end)

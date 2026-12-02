@@ -13,7 +13,7 @@ Config.Debug = false
 -- ---------------------------------------------------------------------------
 -- Discord role -> ACE groups.
 -- Anyone with the role is added to every group listed. `name` lets other scripts check the role
--- by name, e.g. exports['core-api']:IsRolePresent(source, 'Admin').
+-- by name, e.g. exports['cold-api']:IsRolePresent(source, 'Admin').
 -- Put the role's ID in `role` (Discord: Server Settings > Roles > right-click > Copy Role ID).
 -- ---------------------------------------------------------------------------
 Config.Roles = {
@@ -42,7 +42,7 @@ Config.GroupAces = {
     ['group.admin'] = {
         'coldcore.admin',
         'easyadmin',            -- EasyAdmin, if you use it
-        'core-api.refresh',     -- /coreapi refresh
+        'cold-api.refresh',     -- /coldapi refresh
     },
     ['group.moderator'] = {
         'easyadmin.kick',
