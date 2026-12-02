@@ -19,3 +19,7 @@ Put your role IDs in `config.lua` (`Config.Roles`) and set the permissions each 
 
 ## Commands
 `/coldapi refresh [id]` and `/coldapi groups <id>` (console or `cold-api.refresh`).
+
+## Support
+
+Need help? Join our Discord: [discord.gg/coldscripts](https://discord.gg/coldscripts)
