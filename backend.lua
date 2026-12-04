@@ -1,3 +1,11 @@
+local function coreResource()
+    local name = GlobalState.coldcoreResource
+    if name and GetResourceState(name) == "started" then return name end
+    for _, n in ipairs({ "coldcore", "cold-core" }) do
+        if GetResourceState(n) == "started" then return n end
+    end
+end
+
 ApiConfig = Config
 ApiName = "cold-api"
 ApiCommand = "coldapi"
@@ -9,7 +17,7 @@ local members = {}
 local guildCache = { at = 0 }
 
 local function useColdcore()
-    return Config.UseColdcoreBot ~= false and GetResourceState("coldcore") == "started"
+    return Config.UseColdcoreBot ~= false and coreResource() ~= nil
 end
 
 local function token()
@@ -78,7 +86,7 @@ local function member(src)
     return entry
 end
 
-local function core() return exports["coldcore"] end
+local function core() return exports[coreResource() or "coldcore"] end
 
 ApiBackend = {}
 
