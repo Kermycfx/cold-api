@@ -7,7 +7,7 @@ local roleByName = {}
 local function log(msg) print(("^5[%s]^7 %s"):format(NAME, msg)) end
 local function debug(msg) if Config.Debug then log(msg) end end
 
-local function active() return ApiActive == nil or ApiActive() end
+local function active() if ApiActive then return ApiActive() end return not GlobalState.coldcoreApiOn end
 
 local function discordIdOf(src)
     for _, id in ipairs(GetPlayerIdentifiers(src) or {}) do

@@ -1,8 +1,8 @@
 # cold-api
 
-Discord roles → ACE permissions, plus a Discord API other resources can use. Works on its own with any framework, or with **coldcore**.
+Discord roles to ACE permissions, plus a Discord API other resources can use. Works on its own with any framework, or with **coldcore**.
 
-> Using coldcore? It already has cold-api built in (`modules/api`). You don't need this resource. If you run both, coldcore's copy switches itself off.
+> Using coldcore? It already has cold-api built in (`modules/api`). You don't need this resource. If you run both, cold-api stops giving groups and coldcore's copy does it. Set `Enabled = false` in coldcore's `modules/api/config.lua` to use cold-api instead.
 
 ## Install
 
@@ -18,7 +18,7 @@ set cold_api_token "your bot token"
 set cold_api_guild "your Discord server ID"
 ```
 
-The bot must be in your Discord server with the **Server Members** intent turned on (Discord Developer Portal → Bot → Privileged Gateway Intents).
+The bot must be in your Discord server with the **Server Members** intent turned on (Discord Developer Portal > Bot > Privileged Gateway Intents).
 
 **With coldcore**, it uses coldcore's bot automatically. Start coldcore first.
 
