@@ -1,5 +1,14 @@
 Config = {}
 
+-- Discord bot. If coldcore is running, cold-api uses coldcore's bot and these are ignored.
+-- Otherwise put these in server.cfg (keeps the token out of this file):
+--   set cold_api_token "your bot token"
+--   set cold_api_guild "your server (guild) ID"
+-- The bot needs the Server Members intent and must be in your Discord server.
+Config.GuildId = ''              -- used if cold_api_guild isn't set
+Config.UseColdcoreBot = true     -- false = always use the token above, even with coldcore running
+Config.CacheSeconds = 60         -- how long a player's roles are cached
+
 -- How often (seconds) everyone's Discord roles are re-checked so role changes apply in game.
 Config.RefreshInterval = 300
 
