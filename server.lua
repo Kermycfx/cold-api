@@ -1,23 +1,11 @@
--- cold-api: Discord roles -> ACE groups, plus a Discord API other resources can use.
---
--- It talks to Discord through coldcore (exports['coldcore']:discord*), so there is no second
--- bot token to set up and role lookups share coldcore's cache. Without coldcore it does nothing.
---
--- Groups are granted on the player's Discord identifier (identifier.discord:<id>) while they
--- connect, so anything that checks IsPlayerAceAllowed — vMenu, EasyAdmin, txAdmin, coldcore,
--- your own scripts — sees the permissions from the moment the player joins.
-
 local RESOURCE = GetCurrentResourceName()
-local core = nil           -- exports['coldcore'] once it's confirmed running
-local granted = {}         -- [discordId] = { [group] = true } groups this resource added
-local roleByName = {}      -- [lower-case name] = role id, from Config.Roles
+local core = nil
+local granted = {}
+local roleByName = {}
 
 local function log(msg) print(("^5[cold-api]^7 %s"):format(msg)) end
 local function debug(msg) if Config.Debug then log(msg) end end
 
--- ---------------------------------------------------------------------------
--- coldcore link
--- ---------------------------------------------------------------------------
 local function coreReady()
     if core then return true end
     if GetResourceState("coldcore") ~= "started" then return false end
@@ -54,9 +42,6 @@ end
 
 local function validRole(r) return r ~= nil and tostring(r):match("^%d+$") ~= nil end
 
--- ---------------------------------------------------------------------------
--- Group permissions from config
--- ---------------------------------------------------------------------------
 local function applyGroupAces()
     for group, aces in pairs(Config.GroupAces or {}) do
         for _, ace in ipairs(aces) do
@@ -82,9 +67,6 @@ local function removeGroupAces()
     end
 end
 
--- ---------------------------------------------------------------------------
--- Player sync: Discord roles -> groups
--- ---------------------------------------------------------------------------
 local function rolesOf(src)
     local roles = call("discordRoles", src)
     if type(roles) ~= "table" then return nil end
@@ -93,14 +75,13 @@ local function rolesOf(src)
     return set, roles
 end
 
---- Re-read a player's roles and update their groups. Returns the list of groups they now have.
 local function syncPlayer(src, forceRefresh)
     local discordId = discordIdOf(src)
     if not discordId then return {} end
     if forceRefresh then call("discordClearUserCache", src) end
 
     local held = rolesOf(src)
-    if not held then return nil end -- Discord didn't answer; keep what they have
+    if not held then return nil end
 
     local want = {}
     for _, entry in ipairs(Config.Roles or {}) do
@@ -126,7 +107,6 @@ local function syncPlayer(src, forceRefresh)
     return list
 end
 
--- Grant before the player finishes connecting so vMenu etc. see the perms on join.
 AddEventHandler("playerConnecting", function(name, _, deferrals)
     local src = source
     deferrals.defer()
@@ -145,7 +125,6 @@ AddEventHandler("playerJoining", function()
     CreateThread(function() syncPlayer(src) end)
 end)
 
--- Groups stay on the Discord identifier while the server runs; they are cleared on restart.
 AddEventHandler("playerDropped", function() end)
 
 CreateThread(function()
@@ -177,7 +156,6 @@ AddEventHandler("onResourceStop", function(res)
     removeGroupAces()
 end)
 
--- /coldapi refresh [id] | /coldapi groups <id>
 RegisterCommand("coldapi", function(src, args)
     local reply = function(msg)
         if src == 0 then log(msg) else TriggerClientEvent("chat:addMessage", src, { args = { "cold-api", msg } }) end
@@ -203,9 +181,6 @@ RegisterCommand("coldapi", function(src, args)
     end
 end, false)
 
--- ---------------------------------------------------------------------------
--- Exports (cold-api names)
--- ---------------------------------------------------------------------------
 local function guildInfo() return call("discordGetGuildInfo") end
 
 local function resolveRole(role)
@@ -277,7 +252,6 @@ end
 function api.GetGuildMemberCount() local g = guildInfo() return g and g.approximate_member_count end
 function api.GetGuildOnlineMemberCount() local g = guildInfo() return g and g.approximate_presence_count end
 
--- Groups / ACE helpers
 function api.GetPlayerGroups(src)
     local id = discordIdOf(src)
     local list = {}
@@ -292,20 +266,18 @@ end
 function api.HasPermission(src, ace) return IsPlayerAceAllowed(src, ace) end
 function api.RefreshPlayer(src) return syncPlayer(tonumber(src), true) end
 
--- coldcore staff levels (Owner / Management / Staff from coldcore's config tags)
 function api.GetStaffLevel(src)
     local perms = call("discordGetUserPermissions", src)
     if type(perms) ~= "table" then return nil end
     return perms.IsOwner and "owner" or perms.IsManagement and "management" or perms.IsStaff and "staff" or nil
 end
 
--- Badger_Discord_API compatibility
 function api.CheckEqual(a, b)
     local ra, rb = resolveRole(a), resolveRole(b)
     return ra ~= nil and ra == rb
 end
-function api.GetDiscordNickname(src) return api.GetDiscordName(src) end -- per-server nicknames aren't fetched
-function api.GetDiscordEmail() return nil end                      -- needs OAuth; not available to bots
+function api.GetDiscordNickname(src) return api.GetDiscordName(src) end
+function api.GetDiscordEmail() return nil end
 function api.IsDiscordEmailVerified() return nil end
 function api.ResetCaches() call("discordClearAllCaches") end
 function api.ClearCache(discordIdOrSrc)
@@ -317,8 +289,6 @@ for name, fn in pairs(api) do
     exports(name, fn)
 end
 
--- Client scripts: TriggerServerEvent('cold-api:request', reqId, 'IsRolePresent', 'Admin') and listen
--- for 'cold-api:response' (reqId, result). Only read-only lookups about the calling player.
 RegisterNetEvent("cold-api:request", function(requestId, what, arg)
     local src = source
     local allowed = { IsRolePresent = true, GetDiscordRoles = true, GetPlayerGroups = true, HasGroup = true,
