@@ -38,7 +38,10 @@ Client scripts can ask about their own player: `TriggerServerEvent('cold-api:req
 
 ## Commands
 
-`/coldapi refresh [id]` and `/coldapi groups <id>` (console, or the `cold-api.refresh` ACE).
+| Command | Who | What |
+|---|---|---|
+| `/coldapi refresh [id]` | Console, `cold-api.refresh` ACE | Re-check Discord roles for one player, or everyone |
+| `/coldapi groups <id>` | Console, `cold-api.refresh` ACE | Show which groups a player has |
 
 ## Support
 
