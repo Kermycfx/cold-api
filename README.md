@@ -43,6 +43,10 @@ Client scripts can ask about their own player: `TriggerServerEvent('cold-api:req
 | `/coldapi refresh [id]` | Console, `cold-api.refresh` ACE | Re-check Discord roles for one player, or everyone |
 | `/coldapi groups <id>` | Console, `cold-api.refresh` ACE | Show which groups a player has |
 
+## Credits
+
+- Inspired by and compatible with [Badger_Discord_API](https://github.com/JaredScar/Badger_Discord_API) by Badger. cold-api is written from scratch and contains no code from it.
+
 ## Support
 
 Need help? Join our Discord: [discord.gg/coldscripts](https://discord.gg/coldscripts)
